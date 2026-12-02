@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Französisch-Vokabeltrainer 6a</title>
+<style>
+  /* =========================================================
+     FARBEN & GRUNDLAGEN
+     ========================================================= */
+  :root {
+    --blue: #1f5fbf;
+    --blue-dark: #174a96;
+    --blue-light: #e8f0fc;
+    --turquoise: #22a9bd;
+    --yellow: #ffc928;
+    --yellow-dark: #d9a800;
+    --yellow-light: #fff6d6;
+    --green: #1e9e5a;
+    --green-dark: #0f5c33;
+    --green-light: #e3f6ea;
+    --red: #d23b3b;
+    --red-dark: #8a1f1f;
+    --red-light: #fde8e8;
+    --text: #1d2433;
+    --muted: #535d72;
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --border: #cfd9ea;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 18px; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .hidden { display: none !important; }
+
+  /* =========================================================
+     KOPFBEREICH
+     ========================================================= */
+  .app-header {
+    background: var(--blue);
+    color: #fff;
+    padding: 1rem 1.25rem;
+  }
+  .header-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+  }
+  /* kleine Trikolore als Logo (ohne Bilddatei) */
+  .logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-shrink: 0;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .logo span { flex: 1; }
+  .logo span:nth-child(1) { background: #0055a4; }
+  .logo span:nth-child(2) { background: #ffffff; }
+  .logo span:nth-child(3) { background: #ef4135; }
+
+  .app-header h1 { font-size: 1.35rem; margin: 0; line-height: 1.2; }
+  .app-header p  { margin: .15rem 0 0; opacity: .9; font-size: .9rem; }
+
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  /* =========================================================
+     SCHRITT-ANZEIGE (1 Auswahl · 2 Quiz · 3 Ergebnis)
+     ========================================================= */
+  .steps {
+    display: flex;
+    gap: .5rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+  .steps li {
+    flex: 1;
+    text-align: center;
+    padding: .55rem .25rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: .85rem;
+  }
+  .steps li.active { background: var(--yellow); border-color: var(--yellow); color: var(--text); }
+  .steps li.done   { background: var(--blue-light); border-color: var(--blue-light); color: var(--blue-dark); }
+
+  /* =========================================================
+     KARTEN
+     ========================================================= */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: 0 4px 18px rgba(31, 95, 191, .08);
+    margin-bottom: 1rem;
+  }
+  .card h2 {
+    margin: 0 0 .85rem;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .num {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* =========================================================
+     AUSWAHL-KACHELN (Radio-Buttons als große Flächen)
+     ========================================================= */
+  .choices {
+    display: grid;
+    gap: .65rem;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .choice { position: relative; }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .choice label {
+    display: block;
+    height: 100%;
+    padding: .85rem 1rem;
+    min-height: 58px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    transition: border-color .15s, background .15s, transform .08s;
+    user-select: none;
+  }
+  .choice label small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: .85rem;
+    margin-top: .1rem;
+  }
+  .choice label:hover { border-color: var(--blue); background: #f7faff; }
+  .choice label:active { transform: scale(.98); }
+  .choice input:checked + label {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    box-shadow: inset 0 0 0 1px var(--blue);
+  }
+  .choice input:checked + label::after {
+    content: "✓";
+    position: absolute;
+    top: .55rem;
+    right: .75rem;
+    color: var(--blue);
+    font-size: 1.1rem;
+  }
+  .choice input:focus-visible + label { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .choice.whole label { border-style: dashed; }
+  .choice.whole input:checked + label { border-style: solid; }
+
+  /* Schalter "Akzente ignorieren" */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-top: 1rem;
+    padding: .85rem 1rem;
+    background: var(--yellow-light);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .switch-row input {
+    width: 28px;
+    height: 28px;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .switch-row small { display: block; color: var(--muted); font-size: .85rem; }
+
+  .info {
+    margin: .85rem 0 0;
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-size: .95rem;
+  }
+  .info.warn { background: var(--red-light); color: var(--red-dark); }
+
+  /* =========================================================
+     BUTTONS
+     ========================================================= */
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 14px;
+    padding: .9rem 1.5rem;
+    min-height: 58px;
+    cursor: pointer;
+    transition: transform .08s, background .15s, box-shadow .15s;
+  }
+  .btn:active:not(:disabled) { transform: translateY(3px); }
+  .btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-primary:hover:not(:disabled) { background: #2a6fd6; }
+  .btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--blue-dark); }
+
+  .btn-accent { background: var(--yellow); color: var(--text); box-shadow: 0 4px 0 var(--yellow-dark); }
+  .btn-accent:hover:not(:disabled) { background: #ffd451; }
+  .btn-accent:active:not(:disabled) { box-shadow: 0 1px 0 var(--yellow-dark); }
+
+  .btn-secondary { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  .btn-secondary:hover:not(:disabled) { background: var(--blue-light); }
+
+  .btn-link {
+    font: inherit;
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: .5rem;
+    min-height: 44px;
+    font-size: .9rem;
+  }
+  .btn-link:hover { color: var(--red); }
+
+  .btn-block { width: 100%; }
+
+  .button-row {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  /* =========================================================
+     QUIZ
+     ========================================================= */
+  .quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+  }
+  .progress-text { font-weight: 700; font-size: 1.05rem; }
+  .quiz-meta { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+  .score-live {
+    font-weight: 700;
+    color: var(--green-dark);
+    background: var(--green-light);
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .progress-bar {
+    height: 14px;
+    background: #dfe7f5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--blue), var(--turquoise));
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  .question-label { text-align: center; color: var(--muted); margin: 0; font-size: 1rem; }
+  .question-word {
+    font-size: clamp(1.8rem, 6.5vw, 2.7rem);
+    font-weight: 800;
+    text-align: center;
+    color: var(--blue-dark);
+    margin: .4rem 0 1.4rem;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+
+  /* Multiple Choice */
+  .options {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: 1fr 1fr;
+  }
+  .option {
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text);
+    padding: 1rem;
+    min-height: 68px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    word-break: break-word;
+    transition: border-color .15s, background .15s, transform .08s;
+  }
+  .option:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
+  .option:active:not(:disabled) { transform: scale(.97); }
+  .option:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .option:disabled { cursor: default; }
+  .option.correct { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .option.wrong   { background: var(--red-light);   border-color: var(--red);   color: var(--red-dark); }
+  .option.dimmed  { opacity: .55; }
+
+  /* Freitext */
+  .answer-input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.45rem;
+    padding: .85rem 1rem;
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    color: var(--text);
+    background: #fff;
+  }
+  .answer-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31,95,191,.15); }
+  .answer-input.correct { border-color: var(--green); background: var(--green-light); }
+  .answer-input.wrong   { border-color: var(--red);   background: var(--red-light); }
+  .answer-input.shake { animation: shake .35s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .special-chars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    justify-content: center;
+    margin: .85rem 0;
+  }
+  .special-chars-label { width: 100%; text-align: center; color: var(--muted); font-size: .85rem; }
+  .char-btn {
+    font: inherit;
+    font-size: 1.25rem;
+    min-width: 50px;
+    min-height: 50px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--yellow-light);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .char-btn:hover { border-color: var(--yellow-dark); background: #ffefb3; }
+  .char-btn:active { transform: scale(.94); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 1.1rem;
+    padding: 1rem;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+    animation: pop .25s ease;
+  }
+  .feedback.correct { background: var(--green-light); color: var(--green-dark); border: 2px solid var(--green); }
+  .feedback.wrong   { background: var(--red-light);   color: var(--red-dark);   border: 2px solid var(--red); }
+  .feedback .big { display: block; font-size: 1.5rem; font-weight: 800; }
+  .feedback .solution { display: block; font-size: 1.45rem; font-weight: 800; margin-top: .25rem; color: var(--text); }
+  .feedback .hint { display: block; font-weight: 400; font-size: .95rem; margin-top: .4rem; }
+  @keyframes pop {
+    from { transform: scale(.95); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .quiz-actions { margin-top: 1rem; }
+  .quiz-footer { text-align: center; margin-top: .25rem; }
+
+  /* =========================================================
+     ERGEBNIS
+     ========================================================= */
+  .result-head { text-align: center; }
+  .result-emoji { font-size: 3.2rem; line-height: 1; }
+  .result-message { font-size: 1.3rem; font-weight: 800; margin: .5rem 0 0; color: var(--blue-dark); }
+
+  .percent-ring {
+    --p: 0;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: 1rem auto;
+    background: conic-gradient(var(--ring-color, var(--blue)) calc(var(--p) * 1%), #e3e9f4 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .percent-ring span {
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .6rem;
+    margin-top: 1rem;
+  }
+  .stat { border-radius: 12px; padding: .75rem .5rem; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; }
+  .stat.ok    { background: var(--green-light); color: var(--green-dark); }
+  .stat.notok { background: var(--red-light);   color: var(--red-dark); }
+  .stat.total { background: var(--blue-light);  color: var(--blue-dark); }
+
+  .wrong-list { list-style: none; margin: 0; padding: 0; }
+  .wrong-list li {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: .5rem;
+    align-items: center;
+    padding: .7rem .25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .wrong-list li:last-child { border-bottom: none; }
+  .wrong-list .arrow { color: var(--muted); }
+  .wrong-list .sol { font-weight: 700; color: var(--green-dark); }
+  .wrong-list .given { display: block; font-size: .85rem; color: var(--red-dark); font-weight: 400; }
+  .all-correct { text-align: center; color: var(--green-dark); font-weight: 700; margin: 0; }
+
+  .app-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    padding: .5rem 1rem 2rem;
+  }
+
+  /* =========================================================
+     KLEINE BILDSCHIRME
+     ========================================================= */
+  @media (max-width: 540px) {
+    html { font-size: 17px; }
+    main { padding: .75rem; }
+    .card { padding: 1rem; }
+    .options { grid-template-columns: 1fr; }
+    .steps li { font-size: .75rem; }
+    .wrong-list li { grid-template-columns: 1fr; gap: .1rem; }
+    .wrong-list .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div>
+      <h1>Französisch-Vokabeltrainer 6a</h1>
+      <p>Übe deine Vokabeln – Bonne chance !</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Schritt-Anzeige -->
+  <ol class="steps" aria-label="Fortschritt">
+    <li id="step1" class="active">1 · Auswahl</li>
+    <li id="step2">2 · Quiz</li>
+    <li id="step3">3 · Ergebnis</li>
+  </ol>
+
+  <!-- =====================================================
+       BILDSCHIRM 1: AUSWAHL
+       ===================================================== -->
+  <section id="screen-setup">
+    <div class="card">
+      <h2><span class="num">1</span> Welche Unité möchtest du üben?</h2>
+      <div class="choices" id="areaChoices"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span> Abfragerichtung</h2>
+      <div class="choices" id="directionChoices"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span> Schwierigkeitsgrad</h2>
+      <div class="choices" id="difficultyChoices"></div>
+      <label class="switch-row" id="accentRow">
+        <input type="checkbox" id="ignoreAccents">
+        <span>
+          <strong>Akzente ignorieren</strong>
+          <small>z. B. „ecole“ statt „école“ zählt auch als richtig (nur bei „Schwer“)</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span> Wie viele Fragen?</h2>
+      <div class="choices" id="countChoices"></div>
+      <p class="info" id="setupInfo"></p>
+    </div>
+
+    <button class="btn btn-accent btn-block" id="startBtn">Los geht's! ▶</button>
+  </section>
+
+  <!-- =====================================================
+       BILDSCHIRM 2: QUIZ
+       ===================================================== -->
+  <section id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="quiz-top">
+        <span class="progress-text" id="progressText">Frage 1 von 10</span>
+        <span class="score-live" id="scoreLive">✓ 0</span>
+      </div>
+      <div class="quiz-meta" id="quizMeta"></div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <p class="question-label" id="questionLabel">Übersetze:</p>
+      <div class="question-word" id="questionWord" lang="de"></div>
+
+      <!-- Einfach: Multiple Choice -->
+      <div class="options" id="options"></div>
+
+      <!-- Schwer: Freitext -->
+      <div id="textArea" class="hidden">
+        <input type="text" class="answer-input" id="answerInput"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               placeholder="Deine Antwort …" aria-label="Deine Antwort">
+        <div class="special-chars" id="specialChars"></div>
+        <button class="btn btn-primary btn-block" id="checkBtn">Prüfen ✓</button>
+      </div>
+
+      <div class="feedback hidden" id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-accent btn-block hidden" id="nextBtn">Weiter ▶</button>
+      </div>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-link" id="abortBtn">Quiz abbrechen</button>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       BILDSCHIRM 3: ERGEBNIS
+       ===================================================== -->
+  <section id="screen-result" class="hidden">
+    <div class="card result-head">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <p class="result-message" id="resultMessage"></p>
+      <div class="percent-ring" id="percentRing"><span id="percentText">0 %</span></div>
+      <div class="stats">
+        <div class="stat ok"><b id="statCorrect">0</b>richtig</div>
+        <div class="stat notok"><b id="statWrong">0</b>falsch</div>
+        <div class="stat total"><b id="statTotal">0</b>Fragen</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📝 Diese Vokabeln solltest du wiederholen</h2>
+      <ul class="wrong-list" id="wrongList"></ul>
+      <p class="all-correct hidden" id="allCorrect">Keine Fehler – parfait ! 🌟</p>
+    </div>
+
+    <div class="button-row">
+      <button class="btn btn-accent" id="retryWrongBtn">Nur falsche Vokabeln wiederholen</button>
+      <button class="btn btn-primary" id="againBtn">Nochmal üben</button>
+      <button class="btn btn-secondary" id="newSelectionBtn">Neue Auswahl treffen</button>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  Funktioniert ohne Internet und ohne Anmeldung · Es werden keine Daten gespeichert.
+</footer>
+
+<script>
+"use strict";
+
+/* ###################################################################
+   #                                                                 #
+   #   TEIL 1: VOKABELDATEN                                          #
+   #                                                                 #
+   #   >>> HIER DIE ECHTEN VOKABELN EINTRAGEN <<<                    #
+   #                                                                 #
+   ###################################################################
+
+   So funktioniert es:
+   - Jeder Bereich hat einen Namen im Format  "Unité X | Bereich".
+     Der Teil vor dem senkrechten Strich "|" ist die Unité,
+     der Teil danach der Bereich (z. B. Approches, Texte, Atelier …).
+   - Jede Vokabel ist eine Zeile:  { fr: "französisch", de: "deutsch" },
+   - Verwende doppelte Anführungszeichen "…", dann sind Apostrophe
+     wie in "l'appartement" oder "aujourd'hui" kein Problem.
+   - Nach jeder Vokabel ein Komma (beim letzten Eintrag ist es egal).
+
+   Tipps für die Freitext-Prüfung (Schwierigkeit „Schwer“):
+   - Mehrere richtige Lösungen mit " / " trennen (mit Leerzeichen!):
+       { fr: "aimer", de: "mögen / lieben" }   → „mögen“ und „lieben“ sind richtig
+   - Teile in Klammern sind optional:
+       { fr: "regarder", de: "(an)schauen" }    → „schauen“ und „anschauen“ sind richtig
+       { fr: "le collège", de: "das Collège (Schultyp)" } → „das Collège“ reicht
+
+   NEUE UNITÉ HINZUFÜGEN:
+   Einfach einen neuen Block anhängen, z. B.
+       "Unité 3 | Approches": [
+         { fr: "…", de: "…" },
+       ],
+   Die neue Unité erscheint automatisch auf der Startseite.
+   Hat eine Unité mehrere Bereiche, erscheint automatisch auch
+   die Auswahl „Gesamte Unité X“. Sonst muss nichts geändert werden.
+   ------------------------------------------------------------------- */
+
+const vocabulary = {
+
+  /* ---------- Unité 1 | Texte  (Buch S. 178) ---------- */
+  "Unité 1 | Texte": [
+    { fr: "Bonjour!",       de: "Guten Tag! / Guten Morgen!" },
+    { fr: "madame",         de: "Anrede für eine Frau / Frau" },
+    { fr: "monsieur",       de: "Anrede für einen Mann / Herr" },
+    { fr: "Salut!",         de: "Hallo! / Tschüss!" },
+    { fr: "Ça va?",         de: "Wie geht's?" },
+    { fr: "Ça va.",         de: "Gut." },
+    { fr: "et",             de: "und" },
+    { fr: "Et toi?",        de: "Und dir?" },
+    { fr: "maman",          de: "Mama" },
+    { fr: "papa",           de: "Papa" },
+    { fr: "Au revoir.",     de: "Auf Wiedersehen." },
+    { fr: "Bof.",           de: "Na ja." },
+    { fr: "Super!",         de: "Super!" }
+  ],
+
+  /* ---------- Unité 2 | Approches  (Buch S. 179) ---------- */
+  "Unité 2 | Approches": [
+    { fr: "c'est",                  de: "es ist / das ist" },
+    { fr: "la rentrée",             de: "der Schulanfang" },
+    { fr: "le collège",             de: "das Collège (Schultyp)" },
+    { fr: "le collège Jean Jaurès", de: "die Jean-Jaurès-Schule" },
+    { fr: "à",                      de: "in" },
+    { fr: "Levallois",              de: "nördlicher Vorort von Paris" },
+    { fr: "oui",                    de: "ja" },
+    { fr: "qui",                    de: "wer" },
+    { fr: "C'est qui?",             de: "Wer ist das?" },
+    { fr: "Coucou!",                de: "Kuckuck!" },
+    { fr: "je m'appelle",           de: "ich heiße" },
+    { fr: "toi",                    de: "du (betont)" },
+    { fr: "Et toi?",                de: "Und du?" },
+    { fr: "moi",                    de: "ich (betont)" },
+    { fr: "moi, c'est (+ Name)",    de: "ich bin (+ Name)" }
+  ],
+
+  /* ---------- Unité 2 | Texte  (Buch S. 179–180) ---------- */
+  "Unité 2 | Texte": [
+    { fr: "dans",                   de: "in / auf" },
+    { fr: "la cour",                de: "der Schulhof / der Hof" },
+    { fr: "l'élève",                de: "der Schüler / die Schülerin" },
+    { fr: "les élèves",             de: "die Schüler / die Schülerinnen" },
+
+    /* être (sein) – unregelmäßiges Verb */
+    { fr: "être",                   de: "sein" },
+    { fr: "je suis",                de: "ich bin" },
+    { fr: "tu es",                  de: "du bist" },
+    { fr: "il est / elle est",      de: "er ist / sie ist" },
+    { fr: "nous sommes",            de: "wir sind" },
+    { fr: "vous êtes",              de: "ihr seid / Sie sind" },
+    { fr: "ils sont / elles sont",  de: "sie sind" },
+
+    { fr: "la sixième",             de: "die sechste (Klasse)" },
+    { fr: "en sixième",             de: "in der sechsten Klasse" },
+    { fr: "non",                    de: "nein" },
+    { fr: "comment",                de: "wie" },
+    { fr: "Tu t'appelles comment?", de: "Wie heißt du?" },
+    { fr: "le prof / la prof / le professeur / la professeur", de: "der Lehrer / die Lehrerin" },
+    { fr: "le prof de français / la prof de français", de: "der Französischlehrer / die Französischlehrerin" },
+    { fr: "le surveillant / la surveillante", de: "die Aufsichtsperson" },
+    { fr: "Et vous?",               de: "Und ihr? / Und Sie?" },
+    { fr: "voilà",                  de: "da ist / da sind / das ist / das sind" },
+    { fr: "la sœur",                de: "die Schwester" },
+    { fr: "de",                     de: "von" },
+    { fr: "la cinquième",           de: "die siebte Klasse (wörtl.: die fünfte)" },
+    { fr: "l'ami / l'amie",         de: "der Freund / die Freundin" },
+    { fr: "Je ne sais pas.",        de: "Ich weiß nicht." },
+    { fr: "le garçon",              de: "der Junge" },
+    { fr: "le frère",               de: "der Bruder" },
+    { fr: "la classe",              de: "die Klasse / das Klassenzimmer" },
+    { fr: "ce sont",                de: "das sind" },
+    { fr: "la fille",               de: "das Mädchen" }
+  ]
+
+  /* ---------- Neue Unité anhängen (Kommentarzeichen entfernen und ein
+                Komma hinter die schließende Klammer ] oben setzen):
+
+  "Unité 3 | Approches": [
+    { fr: "…", de: "…" }
+  ],
+  "Unité 3 | Texte": [
+    { fr: "…", de: "…" }
+  ]
+  ---------- */
+};
+
+/* ###################################################################
+   #   AB HIER MUSS FÜR NEUE VOKABELN NICHTS MEHR GEÄNDERT WERDEN    #
+   ################################################################### */
+
+
+/* ===================================================================
+   TEIL 2: HILFSFUNKTIONEN
+   =================================================================== */
+
+/** Kurzschreibweise für document.getElementById */
+function $(id) { return document.getElementById(id); }
+
+/** Mischt ein Array zufällig (Fisher-Yates) und gibt eine Kopie zurück. */
+function shuffle(array) {
+  const a = array.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Zerlegt "Unité 2 | Texte" in { unit: "Unité 2", section: "Texte" }. */
+function parseAreaKey(key) {
+  const parts = key.split("|");
+  return {
+    unit: parts[0].trim(),
+    section: parts.length > 1 ? parts.slice(1).join("|").trim() : ""
+  };
+}
+
+/** Zufälliges Element aus einem Array. */
+function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/** "1 Vokabel" / "12 Vokabeln" */
+function vocabCountLabel(n) { return n === 1 ? "1 Vokabel" : n + " Vokabeln"; }
+
+
+/* ===================================================================
+   TEIL 3: AUSWAHLLOGIK (Startseite)
+   =================================================================== */
+
+/* Feste Auswahlmöglichkeiten (Richtung, Schwierigkeit, Anzahl) */
+const DIRECTIONS = [
+  { value: "de-fr", title: "Deutsch → Französisch", sub: "Du siehst das deutsche Wort" },
+  { value: "fr-de", title: "Französisch → Deutsch", sub: "Du siehst das französische Wort" }
+];
+const DIFFICULTIES = [
+  { value: "easy", title: "😊 Einfach", sub: "Multiple Choice – 4 Antworten" },
+  { value: "hard", title: "💪 Schwer",  sub: "Antwort selbst eintippen" }
+];
+const COUNTS = [
+  { value: "10",  title: "10 Fragen" },
+  { value: "15",  title: "15 Fragen" },
+  { value: "20",  title: "20 Fragen" },
+  { value: "all", title: "Alle Vokabeln" }
+];
+
+let choiceCounter = 0;
+
+/**
+ * Erzeugt eine große Auswahl-Kachel (Radio-Button + Label).
+ */
+function addChoice(container, name, value, title, sub, checked, extraClass) {
+  const id = "choice-" + (choiceCounter++);
+  const wrap = document.createElement("div");
+  wrap.className = "choice" + (extraClass ? " " + extraClass : "");
+
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = name;
+  input.value = value;
+  input.id = id;
+  input.checked = !!checked;
+  input.addEventListener("change", updateSetupInfo);
+
+  const label = document.createElement("label");
+  label.htmlFor = id;
+  label.textContent = title;
+  if (sub) {
+    const small = document.createElement("small");
+    small.textContent = sub;
+    label.appendChild(small);
+  }
+
+  wrap.appendChild(input);
+  wrap.appendChild(label);
+  container.appendChild(wrap);
+}
+
+/**
+ * Baut die Unité-Auswahl automatisch aus dem Objekt "vocabulary".
+ * Für jede Unité mit mehreren Bereichen kommt "Gesamte Unité X" dazu.
+ */
+function buildAreaChoices() {
+  const container = $("areaChoices");
+  container.innerHTML = "";
+
+  // Bereiche nach Unité gruppieren (Reihenfolge wie im Datenobjekt)
+  const unitOrder = [];
+  const keysByUnit = {};
+  Object.keys(vocabulary).forEach(key => {
+    const { unit } = parseAreaKey(key);
+    if (!keysByUnit[unit]) {
+      keysByUnit[unit] = [];
+      unitOrder.push(unit);
+    }
+    keysByUnit[unit].push(key);
+  });
+
+  let first = true;
+  unitOrder.forEach(unit => {
+    keysByUnit[unit].forEach(key => {
+      addChoice(container, "area", "area:" + key, key,
+                vocabCountLabel(getPool("area:" + key).length), first);
+      first = false;
+    });
+    if (keysByUnit[unit].length > 1) {
+      addChoice(container, "area", "unit:" + unit, "Gesamte " + unit,
+                "alle Bereiche · " + vocabCountLabel(getPool("unit:" + unit).length),
+                false, "whole");
+    }
+  });
+}
+
+/** Baut die übrigen (festen) Auswahlbereiche. */
+function buildStaticChoices() {
+  DIRECTIONS.forEach((d, i) => addChoice($("directionChoices"), "direction", d.value, d.title, d.sub, i === 0));
+  DIFFICULTIES.forEach((d, i) => addChoice($("difficultyChoices"), "difficulty", d.value, d.title, d.sub, i === 0));
+  COUNTS.forEach((c, i) => addChoice($("countChoices"), "count", c.value, c.title, "", i === 0));
+  $("ignoreAccents").addEventListener("change", updateSetupInfo);
+}
+
+/**
+ * Liefert alle Vokabeln eines gewählten Bereichs.
+ * "area:Unité 1 | Texte" → nur dieser Bereich
+ * "unit:Unité 2"         → alle Bereiche der Unité 2
+ * Leere Einträge werden übersprungen, doppelte Einträge entfernt.
+ */
+function getPool(areaValue) {
+  let keys = [];
+  if (areaValue.startsWith("area:")) {
+    keys = [areaValue.slice(5)];
+  } else if (areaValue.startsWith("unit:")) {
+    const unit = areaValue.slice(5);
+    keys = Object.keys(vocabulary).filter(k => parseAreaKey(k).unit === unit);
+  }
+
+  const seen = new Set();
+  const pool = [];
+  keys.forEach(key => {
+    (vocabulary[key] || []).forEach(v => {
+      if (!v || !v.fr || !v.de) return;
+      const fr = String(v.fr).trim();
+      const de = String(v.de).trim();
+      const id = fr + "||" + de;
+      if (!fr || !de || seen.has(id)) return;
+      seen.add(id);
+      pool.push({ fr, de, area: key });
+    });
+  });
+  return pool;
+}
+
+/** Liest die aktuellen Einstellungen von der Startseite. */
+function readSettings() {
+  const val = name => {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  };
+  return {
+    area: val("area"),
+    direction: val("direction"),
+    difficulty: val("difficulty"),
+    count: val("count"),
+    ignoreAccents: $("ignoreAccents").checked
+  };
+}
+
+/** Anzeigename des gewählten Bereichs */
+function areaDisplayName(areaValue) {
+  if (!areaValue) return "";
+  return areaValue.startsWith("unit:") ? "Gesamte " + areaValue.slice(5) : areaValue.slice(5);
+}
+
+/**
+ * Aktualisiert den Info-Text unter der Auswahl und prüft,
+ * ob das Quiz mit dieser Auswahl gestartet werden kann.
+ */
+function updateSetupInfo() {
+  const s = readSettings();
+  const info = $("setupInfo");
+  const startBtn = $("startBtn");
+  info.classList.remove("warn");
+
+  // Schalter "Akzente ignorieren" nur bei "Schwer" sinnvoll
+  $("accentRow").style.opacity = s.difficulty === "hard" ? "1" : ".55";
+
+  if (!s.area) {
+    info.textContent = "Bitte wähle zuerst eine Unité aus.";
+    startBtn.disabled = true;
+    return;
+  }
+
+  const pool = getPool(s.area);
+  if (pool.length === 0) {
+    info.textContent = "In diesem Bereich sind noch keine Vokabeln eingetragen.";
+    info.classList.add("warn");
+    startBtn.disabled = true;
+    return;
+  }
+
+  if (s.difficulty === "easy" && distinctAnswers(pool, s.direction, false).length < 2) {
+    info.textContent = "Für „Einfach“ braucht dieser Bereich mindestens zwei verschiedene Vokabeln. Bitte wähle „Schwer“.";
+    info.classList.add("warn");
+    startBtn.disabled = true;
+    return;
+  }
+
+  const wanted = s.count === "all" ? pool.length : Number(s.count);
+  const actual = Math.min(wanted, pool.length);
+  let text = "„" + areaDisplayName(s.area) + "“ enthält " + vocabCountLabel(pool.length) + ". ";
+  if (s.count !== "all" && wanted > pool.length) {
+    text += "Es werden alle " + pool.length + " Vokabeln abgefragt.";
+  } else {
+    text += "Du bekommst " + actual + (actual === 1 ? " Frage." : " Fragen.");
+  }
+  info.textContent = text;
+  startBtn.disabled = false;
+}
+
+
+/* ===================================================================
+   TEIL 4: QUIZLOGIK
+   =================================================================== */
+
+/** Aktueller Zustand des Quiz */
+const quiz = {
+  settings: null,     // Einstellungen beim Start
+  pool: [],           // alle Vokabeln des Bereichs (für falsche MC-Antworten)
+  baseItems: null,    // bei "Nur falsche wiederholen": die feste Vokabelliste
+  questions: [],      // Fragen dieses Durchgangs (gemischt, ohne Doppelte)
+  index: 0,           // aktuelle Frage
+  correct: 0,         // Anzahl richtiger Antworten
+  wrong: [],          // falsch beantwortete Vokabeln
+  answered: false     // wurde die aktuelle Frage schon beantwortet?
+};
+
+const PRAISE = ["Bravo !", "Très bien !", "Super !", "Parfait !", "Génial !", "Excellent !", "Formidable !"];
+const SPECIAL_FR = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "œ", "ù", "û"];
+
+/** Frage und Lösung je nach Richtung */
+function promptOf(item, dir) { return dir === "de-fr" ? item.de : item.fr; }
+function answerOf(item, dir) { return dir === "de-fr" ? item.fr : item.de; }
+
+/**
+ * Vereinheitlicht eine Antwort für den Vergleich:
+ * Groß-/Kleinschreibung egal, Leerzeichen am Rand egal,
+ * verschiedene Apostrophe gleich, Satzzeichen am Ende egal.
+ * Optional: Akzente ignorieren.
+ */
+function normalize(text, ignoreAccents) {
+  let s = String(text)
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[’‘`´ʼ]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\s*'\s*/g, "'")
+    .replace(/[\s.!?¡¿…]+$/g, "")
+    .trim();
+  if (ignoreAccents) {
+    s = s.replace(/œ/g, "oe").replace(/æ/g, "ae")
+         .normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+  return s;
+}
+
+/**
+ * Alle als richtig geltenden Schreibweisen einer Lösung:
+ * "(an)schauen / (an)sehen" → anschauen, schauen, ansehen, sehen …
+ */
+function acceptedVariants(solution) {
+  const variants = new Set([solution]);
+  solution.split(/\s+\/\s+|\s*;\s*/).forEach(part => {
+    if (!part) return;
+    variants.add(part);
+    variants.add(part.replace(/[()]/g, ""));                       // mit Klammerinhalt
+    variants.add(part.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ")); // ohne Klammerinhalt
+  });
+  return [...variants].map(v => v.trim()).filter(Boolean);
+}
+
+/** Prüft eine Freitext-Antwort. */
+function evaluateAnswer(input, solution, ignoreAccents) {
+  const variants = acceptedVariants(solution);
+  const strict = variants.some(v => normalize(v, false) === normalize(input, false));
+  const loose  = variants.some(v => normalize(v, true)  === normalize(input, true));
+  return {
+    correct: ignoreAccents ? loose : strict,
+    accentsOnly: loose && !strict   // nur die Akzente waren anders
+  };
+}
+
+/** Verschiedene Lösungen eines Bereichs (für Multiple Choice). */
+function distinctAnswers(pool, dir, ignoreAccents) {
+  const seen = new Set();
+  const list = [];
+  pool.forEach(item => {
+    const a = answerOf(item, dir);
+    const key = normalize(a, ignoreAccents);
+    if (!seen.has(key)) { seen.add(key); list.push(a); }
+  });
+  return list;
+}
+
+/**
+ * Startet ein Quiz.
+ * @param {Array|null} fixedItems  Wenn gesetzt, werden genau diese Vokabeln abgefragt
+ *                                 (für "Nur falsche Vokabeln wiederholen").
+ */
+function startQuiz(fixedItems) {
+  if (!fixedItems) quiz.settings = readSettings();
+  const s = quiz.settings;
+
+  quiz.pool = getPool(s.area);
+  quiz.baseItems = fixedItems || null;
+
+  let questions = shuffle(fixedItems || quiz.pool);
+  if (!fixedItems && s.count !== "all") questions = questions.slice(0, Number(s.count));
+
+  if (questions.length === 0) return;
+
+  quiz.questions = questions;
+  quiz.index = 0;
+  quiz.correct = 0;
+  quiz.wrong = [];
+
+  const dirName = s.direction === "de-fr" ? "Deutsch → Französisch" : "Französisch → Deutsch";
+  const diffName = s.difficulty === "easy" ? "Einfach" : "Schwer";
+  $("quizMeta").textContent = areaDisplayName(s.area) + " · " + dirName + " · " + diffName +
+                              (fixedItems ? " · Wiederholung" : "");
+
+  buildSpecialChars();
+  showScreen("quiz");
+  showQuestion();
+}
+
+/** Zeigt die aktuelle Frage an. */
+function showQuestion() {
+  const s = quiz.settings;
+  const item = quiz.questions[quiz.index];
+  const total = quiz.questions.length;
+  quiz.answered = false;
+
+  // Fortschritt
+  $("progressText").textContent = "Frage " + (quiz.index + 1) + " von " + total;
+  const pct = Math.round((quiz.index / total) * 100);
+  $("progressFill").style.width = pct + "%";
+  $("progressBar").setAttribute("aria-valuenow", pct);
+  $("scoreLive").textContent = "✓ " + quiz.correct;
+
+  // Frage
+  $("questionLabel").textContent = s.direction === "de-fr"
+    ? "Wie heißt das auf Französisch?"
+    : "Was bedeutet das auf Deutsch?";
+  const word = $("questionWord");
+  word.textContent = promptOf(item, s.direction);
+  word.lang = s.direction === "de-fr" ? "de" : "fr";
+
+  // Feedback & Weiter zurücksetzen
+  $("feedback").className = "feedback hidden";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent = quiz.index === total - 1 ? "Zum Ergebnis 🏁" : "Weiter ▶";
+
+  // Fallback: Falls Multiple Choice in diesem Bereich nicht möglich ist → Freitext
+  const mcPossible = distinctAnswers(quiz.pool, s.direction, false).length >= 2;
+
+  if (s.difficulty === "easy" && mcPossible) {
+    $("textArea").classList.add("hidden");
+    $("options").classList.remove("hidden");
+    buildOptions(item);
+  } else {
+    $("options").classList.add("hidden");
+    $("options").innerHTML = "";
+    $("textArea").classList.remove("hidden");
+    const input = $("answerInput");
+    input.value = "";
+    input.className = "answer-input";
+    input.disabled = false;
+    input.lang = s.direction === "de-fr" ? "fr" : "de";
+    $("checkBtn").classList.remove("hidden");
+    $("specialChars").classList.remove("hidden");
+    // Auf Touch-Geräten nicht automatisch fokussieren (Tastatur verdeckt sonst die Frage)
+    if (window.matchMedia("(hover: hover)").matches) input.focus();
+  }
+}
+
+/**
+ * Baut die Multiple-Choice-Buttons: 1 richtige + bis zu 3 falsche Antworten
+ * aus anderen Vokabeln desselben Bereichs (mindestens 2 Antworten insgesamt).
+ */
+function buildOptions(item) {
+  const dir = quiz.settings.direction;
+  const correct = answerOf(item, dir);
+  const correctKey = normalize(correct, false);
+
+  const distractors = shuffle(
+    distinctAnswers(quiz.pool, dir, false).filter(a => normalize(a, false) !== correctKey)
+  ).slice(0, 3);
+
+  const answers = shuffle([correct, ...distractors]);
+  const box = $("options");
+  box.innerHTML = "";
+
+  answers.forEach(answer => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.type = "button";
+    btn.textContent = answer;
+    btn.lang = dir === "de-fr" ? "fr" : "de";
+    btn.dataset.correct = answer === correct ? "1" : "0";
+    btn.addEventListener("click", () => checkChoice(btn, correct));
+    box.appendChild(btn);
+  });
+}
+
+/** Wertet eine Multiple-Choice-Antwort aus. */
+function checkChoice(btn, correct) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  const isCorrect = btn.dataset.correct === "1";
+  document.querySelectorAll("#options .option").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === "1") b.classList.add("correct");
+    else if (b !== btn) b.classList.add("dimmed");
+  });
+  if (!isCorrect) btn.classList.add("wrong");
+
+  registerAnswer(isCorrect, correct, btn.textContent, false);
+}
+
+/** Wertet eine Freitext-Antwort aus. */
+function checkText() {
+  if (quiz.answered) return;
+  const input = $("answerInput");
+  const value = input.value;
+
+  if (!value.trim()) {
+    input.classList.remove("shake");
+    void input.offsetWidth; // Animation neu starten
+    input.classList.add("shake");
+    input.placeholder = "Bitte gib zuerst eine Antwort ein";
+    input.focus();
+    return;
+  }
+
+  quiz.answered = true;
+  const item = quiz.questions[quiz.index];
+  const solution = answerOf(item, quiz.settings.direction);
+  const result = evaluateAnswer(value, solution, quiz.settings.ignoreAccents);
+
+  input.disabled = true;
+  input.classList.add(result.correct ? "correct" : "wrong");
+  $("checkBtn").classList.add("hidden");
+  $("specialChars").classList.add("hidden");
+
+  registerAnswer(result.correct, solution, value.trim(), result.accentsOnly);
+}
+
+/**
+ * Zählt die Antwort, merkt sich Fehler und zeigt das Feedback.
+ */
+function registerAnswer(isCorrect, solution, given, accentsOnly) {
+  const item = quiz.questions[quiz.index];
+  const fb = $("feedback");
+  fb.innerHTML = "";
+
+  const big = document.createElement("span");
+  big.className = "big";
+
+  if (isCorrect) {
+    quiz.correct++;
+    fb.className = "feedback correct";
+    big.textContent = "✅ " + randomItem(PRAISE);
+    fb.appendChild(big);
+    if (accentsOnly) {
+      appendSpan(fb, "hint", "Achte noch auf die Akzente: " + solution);
+    }
+  } else {
+    quiz.wrong.push({ item, given });
+    fb.className = "feedback wrong";
+    big.textContent = accentsOnly ? "❌ Fast! Die Akzente stimmen nicht." : "❌ Leider falsch.";
+    fb.appendChild(big);
+    appendSpan(fb, "", "Richtig ist:");
+    appendSpan(fb, "solution", solution);
+  }
+
+  $("scoreLive").textContent = "✓ " + quiz.correct;
+  const next = $("nextBtn");
+  next.classList.remove("hidden");
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** Hilfsfunktion: fügt ein <span> mit Text hinzu (sicher, ohne HTML). */
+function appendSpan(parent, className, text) {
+  const span = document.createElement("span");
+  if (className) span.className = className;
+  span.style.display = "block";
+  span.textContent = text;
+  parent.appendChild(span);
+}
+
+/** Nächste Frage oder Ergebnis */
+function nextQuestion() {
+  quiz.index++;
+  if (quiz.index >= quiz.questions.length) showResults();
+  else showQuestion();
+}
+
+/** Bildschirm-Tasten mit französischen Akzenten */
+function buildSpecialChars() {
+  const box = $("specialChars");
+  box.innerHTML = "";
+  // Immer die französischen Akzente anzeigen (in beiden Abfragerichtungen)
+  const chars = SPECIAL_FR;
+
+  const label = document.createElement("span");
+  label.className = "special-chars-label";
+  label.textContent = "Französische Akzente antippen:";
+  box.appendChild(label);
+
+  chars.forEach(ch => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "char-btn";
+    b.textContent = ch;
+    b.setAttribute("aria-label", "Zeichen " + ch + " einfügen");
+    // mousedown verhindern, damit das Textfeld den Fokus (und die Tastatur) behält
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => insertChar(ch));
+    box.appendChild(b);
+  });
+}
+
+/** Fügt ein Zeichen an der Cursor-Position ein. */
+function insertChar(ch) {
+  const input = $("answerInput");
+  if (input.disabled) return;
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+  input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+  const pos = start + ch.length;
+  input.focus();
+  input.setSelectionRange(pos, pos);
+}
+
+
+/* ===================================================================
+   TEIL 5: AUSWERTUNG (Ergebnisseite)
+   =================================================================== */
+
+function resultFeedback(percent) {
+  if (percent >= 90) return { emoji: "🏆", text: "Excellent ! Du hast super gearbeitet!", color: "var(--green)" };
+  if (percent >= 70) return { emoji: "🌟", text: "Très bien ! Du bist auf einem guten Weg.", color: "var(--turquoise)" };
+  if (percent >= 50) return { emoji: "👍", text: "Pas mal ! Übe die Vokabeln noch einmal.", color: "var(--yellow-dark)" };
+  return { emoji: "💪", text: "Courage ! Wiederhole die Unité und versuche es erneut.", color: "var(--red)" };
+}
+
+function showResults() {
+  const total = quiz.questions.length;
+  const correct = quiz.correct;
+  const wrong = total - correct;
+  const percent = total ? Math.round((correct / total) * 100) : 0;
+  const fb = resultFeedback(percent);
+  const dir = quiz.settings.direction;
+
+  $("progressFill").style.width = "100%";
+
+  $("resultEmoji").textContent = fb.emoji;
+  $("resultMessage").textContent = fb.text;
+  $("percentText").textContent = percent + " %";
+  const ring = $("percentRing");
+  ring.style.setProperty("--p", percent);
+  ring.style.setProperty("--ring-color", fb.color);
+
+  $("statCorrect").textContent = correct;
+  $("statWrong").textContent = wrong;
+  $("statTotal").textContent = total;
+
+  // Liste der falschen Vokabeln
+  const list = $("wrongList");
+  list.innerHTML = "";
+  quiz.wrong.forEach(({ item, given }) => {
+    const li = document.createElement("li");
+
+    const q = document.createElement("span");
+    q.textContent = promptOf(item, dir);
+
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "→";
+
+    const sol = document.createElement("span");
+    sol.className = "sol";
+    sol.textContent = answerOf(item, dir);
+    const g = document.createElement("span");
+    g.className = "given";
+    g.textContent = "Deine Antwort: " + given;
+    sol.appendChild(g);
+
+    li.append(q, arrow, sol);
+    list.appendChild(li);
+  });
+
+  const noErrors = quiz.wrong.length === 0;
+  $("allCorrect").classList.toggle("hidden", !noErrors);
+  list.classList.toggle("hidden", noErrors);
+  $("retryWrongBtn").classList.toggle("hidden", noErrors);
+
+  showScreen("result");
+}
+
+
+/* ===================================================================
+   TEIL 6: NAVIGATION & START
+   =================================================================== */
+
+/** Wechselt zwischen Auswahl, Quiz und Ergebnis. */
+function showScreen(name) {
+  const order = ["setup", "quiz", "result"];
+  order.forEach((n, i) => {
+    $("screen-" + n).classList.toggle("hidden", n !== name);
+    const step = $("step" + (i + 1));
+    const current = order.indexOf(name);
+    step.classList.toggle("active", i === current);
+    step.classList.toggle("done", i < current);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function init() {
+  buildAreaChoices();
+  buildStaticChoices();
+  updateSetupInfo();
+
+  $("startBtn").addEventListener("click", () => startQuiz(null));
+  $("checkBtn").addEventListener("click", checkText);
+  $("nextBtn").addEventListener("click", nextQuestion);
+
+  // Enter im Textfeld = Prüfen
+  $("answerInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      checkText();
+    }
+  });
+
+  $("abortBtn").addEventListener("click", () => {
+    if (confirm("Möchtest du das Quiz wirklich abbrechen?")) showScreen("setup");
+  });
+
+  // Ergebnis-Buttons
+  $("againBtn").addEventListener("click", () => startQuiz(quiz.baseItems));
+  $("newSelectionBtn").addEventListener("click", () => { updateSetupInfo(); showScreen("setup"); });
+  $("retryWrongBtn").addEventListener("click", () => {
+    const items = quiz.wrong.map(w => w.item);
+    if (items.length) startQuiz(items);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
